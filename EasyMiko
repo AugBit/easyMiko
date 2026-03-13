@@ -1,0 +1,38 @@
+import paramiko, time
+
+class EasyMiko:
+    def __init__(self, ip, user, password):
+        self.ip = ip
+        self.user = user
+        self.password = password
+        self.ssh_session = paramiko.SSHClient()
+        self.ssh_session.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+        self.shell = None
+
+
+    def start_session(self):
+        self.ssh_session.connect(self.ip, username=self.user, password=self.password)
+        self.shell = self.ssh_session.invoke_shell()
+        time.sleep(1)
+        print("session live")
+
+    def end_session(self):
+        self.ssh_session.close()
+        print("session end")
+
+    def send_command(self, command):
+        if self.shell:
+            self.shell.send(command + "\n")
+            time.sleep(1)
+
+    def get_output(self):
+        if not self.shell:
+            return ""
+
+        time.sleep(0.5)
+        output = ""
+        while self.shell.recv_ready():
+            output += self.shell.recv(65535).decode()
+            time.sleep(0.2)
+            
+        return output
